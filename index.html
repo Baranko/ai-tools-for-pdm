@@ -276,11 +276,20 @@
 
     function renderFeeding(data, { justFed = false } = {}) {
       const feeding = data.feeding;
+      let fedToday = false;
+      if (feeding) {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: data.time_zone, year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(new Date(feeding.fed_at));
+        const feedingDate = ['year', 'month', 'day']
+          .map((type) => parts.find((part) => part.type === type).value).join('-');
+        fedToday = feedingDate === data.date;
+      }
       feedingPicture.hidden = true;
       if (feeding && justFed) {
         showDog(true, 'Кормление отмечено. Спасибо за заботу о Борисе!');
-      } else if (!feeding) {
-        showDog(false, 'Кормление ещё не отмечено.');
+      } else if (!fedToday) {
+        showDog(false, 'Сегодня кормление ещё не отмечено');
       }
       document.getElementById('feeding-record').hidden = !feeding;
       if (!feeding) return;
